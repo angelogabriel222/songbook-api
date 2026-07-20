@@ -1,0 +1,31 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: songbook_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secretpassword
+      POSTGRES_DB: songbook
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  api:
+    build: .
+    container_name: songbook_api
+    environment:
+      DATABASE_URL: "postgresql://admin:secretpassword@db:5432/songbook?schema=public"
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./uploads:/uploads
+    depends_on:
+      - db
+    restart: unless-stopped
+
+volumes:
+  pgdata:
