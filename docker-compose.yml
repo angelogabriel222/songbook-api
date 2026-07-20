@@ -18,9 +18,9 @@ services:
     container_name: songbook_api
     environment:
       DATABASE_URL: "postgresql://admin:secretpassword@db:5432/songbook?schema=public"
-      PORT: 3000
+      PORT: 3019
     ports:
-      - "3000:3000"
+      - "3019:3019"
     volumes:
       - ./uploads:/uploads
     depends_on:

@@ -24,11 +24,11 @@ COPY --from=builder /usr/src/app/prisma ./prisma
 # Crear directorio para uploads
 RUN mkdir -p /uploads
 # Exponer puertos
-EXPOSE 3000
+EXPOSE 3019
 
 # Variables de entorno por defecto
 ENV NODE_ENV=production
-ENV PORT=3000
+ENV PORT=3019
 
 # Comando para iniciar la aplicacion
 CMD [ "npm", "run", "start:prod" ]
