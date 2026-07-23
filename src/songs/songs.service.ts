@@ -4,34 +4,38 @@ import { CreateSongDto } from './dto/create-song.dto';
 import { UpdateSongDto } from './dto/update-song.dto';
 import { ChordProParser } from '../common/utils/chordpro.parser';
 
+import { Prisma } from '@prisma/client';
+
 @Injectable()
 export class SongsService {
   constructor(private prisma: PrismaService) {}
 
   create(createSongDto: CreateSongDto) {
     const { tagIds, ...songData } = createSongDto;
-    
+
     return this.prisma.song.create({
       data: {
         ...songData,
-        tags: tagIds ? {
-          create: tagIds.map(id => ({ tag: { connect: { id } } }))
-        } : undefined,
+        tags: tagIds
+          ? {
+              create: tagIds.map((id) => ({ tag: { connect: { id } } })),
+            }
+          : undefined,
       },
       include: { tags: { include: { tag: true } } },
     });
   }
 
   findAll(tags?: string) {
-    const whereClause: any = {};
+    const whereClause: Prisma.SongWhereInput = {};
     if (tags) {
-      const tagList = tags.split(',').map(t => t.trim());
+      const tagList = tags.split(',').map((t) => t.trim());
       whereClause.tags = {
         some: {
           tag: {
-            name: { in: tagList }
-          }
-        }
+            name: { in: tagList },
+          },
+        },
       };
     }
     return this.prisma.song.findMany({
@@ -44,9 +48,9 @@ export class SongsService {
   async findOne(id: number, withChords: boolean = true) {
     const song = await this.prisma.song.findUnique({
       where: { id },
-      include: { 
+      include: {
         tags: { include: { tag: true } },
-        media: true
+        media: true,
       },
     });
 
@@ -69,12 +73,16 @@ export class SongsService {
       where: { id },
       data: {
         ...songData,
-        ...(tagIds ? {
-          tags: {
-            deleteMany: {}, // Remover existentes
-            create: tagIds.map(tagId => ({ tag: { connect: { id: tagId } } }))
-          }
-        } : {})
+        ...(tagIds
+          ? {
+              tags: {
+                deleteMany: {}, // Remover existentes
+                create: tagIds.map((tagId) => ({
+                  tag: { connect: { id: tagId } },
+                })),
+              },
+            }
+          : {}),
       },
       include: { tags: { include: { tag: true } } },
     });

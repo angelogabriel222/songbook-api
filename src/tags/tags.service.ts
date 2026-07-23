@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTagDto } from './dto/create-tag.dto';
 import { UpdateTagDto } from './dto/update-tag.dto';
@@ -12,7 +16,9 @@ export class TagsService {
       where: { name: createTagDto.name },
     });
     if (existing) {
-      throw new ConflictException(`La etiqueta '${createTagDto.name}' ya existe.`);
+      throw new ConflictException(
+        `La etiqueta '${createTagDto.name}' ya existe.`,
+      );
     }
     return this.prisma.tag.create({ data: createTagDto });
   }
@@ -32,9 +38,13 @@ export class TagsService {
   async update(id: number, updateTagDto: UpdateTagDto) {
     await this.findOne(id); // Validar existencia
     if (updateTagDto.name) {
-      const existing = await this.prisma.tag.findUnique({ where: { name: updateTagDto.name } });
+      const existing = await this.prisma.tag.findUnique({
+        where: { name: updateTagDto.name },
+      });
       if (existing && existing.id !== id) {
-        throw new ConflictException(`La etiqueta '${updateTagDto.name}' ya existe.`);
+        throw new ConflictException(
+          `La etiqueta '${updateTagDto.name}' ya existe.`,
+        );
       }
     }
     return this.prisma.tag.update({

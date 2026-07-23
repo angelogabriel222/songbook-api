@@ -5,7 +5,11 @@ import { PrismaService } from '../prisma/prisma.service';
 export class MediaService {
   constructor(private prisma: PrismaService) {}
 
-  async create(songId: number, file: Express.Multer.File, type: 'AUDIO' | 'VIDEO') {
+  async create(
+    songId: number,
+    file: Express.Multer.File,
+    type: 'AUDIO' | 'VIDEO',
+  ) {
     // Validar que la canción existe
     const song = await this.prisma.song.findUnique({ where: { id: songId } });
     if (!song) {
@@ -19,7 +23,7 @@ export class MediaService {
         filePath: file.path,
         fileName: file.filename,
         mimeType: file.mimetype,
-      }
+      },
     });
   }
 

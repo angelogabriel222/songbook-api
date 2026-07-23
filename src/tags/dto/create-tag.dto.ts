@@ -2,7 +2,10 @@ import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateTagDto {
-  @ApiProperty({ example: 'navideña', description: 'El nombre de la etiqueta (único)' })
+  @ApiProperty({
+    example: 'navideña',
+    description: 'El nombre de la etiqueta (único)',
+  })
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
